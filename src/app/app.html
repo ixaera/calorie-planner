@@ -1,0 +1,107 @@
+<div class="min-h-screen bg-gray-50 py-12 px-4">
+  <div class="max-w-5xl mx-auto">
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Weekly Calorie Planner</h1>
+    <p class="text-gray-500 mb-8">Enter your target daily average and generate a weekly plan.</p>
+
+    <!-- Input row -->
+    <div class="flex items-start gap-3 mb-6">
+      <div class="flex flex-col gap-1">
+        <label for="weeklyAvg" class="text-sm font-medium text-gray-700">Weekly Average Calories</label>
+        <input
+          id="weeklyAvg"
+          type="number"
+          min="1"
+          max="15000"
+          [(ngModel)]="weeklyAverage"
+          (keyup.enter)="generate()"
+          placeholder="e.g. 2000"
+          class="w-52 rounded-lg border border-gray-300 px-3 py-2 text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        @if (inputError()) {
+          <p class="text-red-500 text-sm">{{ inputError() }}</p>
+        }
+      </div>
+      <button
+        (click)="generate()"
+        class="mt-6 rounded-lg bg-blue-600 px-5 py-2 text-white font-medium hover:bg-blue-700 active:bg-blue-800 transition-colors cursor-pointer"
+      >
+        Generate
+      </button>
+    </div>
+
+    <!-- Weekly table -->
+    @if (dailyCalories().length > 0) {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse rounded-xl overflow-hidden shadow-md">
+          <thead>
+            <tr class="bg-blue-600 text-white">
+              @for (day of days; track day) {
+                <th class="px-4 py-3 text-sm font-semibold text-center tracking-wide">{{ day }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="bg-white">
+              @for (cal of dailyCalories(); track $index) {
+                <td class="px-3 py-4 text-center border-t border-gray-100"
+                    [class.bg-blue-50]="lockedDays()[$index]">
+                  <div class="flex flex-col items-center gap-2">
+
+                    <!-- Calorie input -->
+                    <input
+                      type="number"
+                      [ngModel]="cal"
+                      (ngModelChange)="updateDay($index, $event)"
+                      [disabled]="lockedDays()[$index]"
+                      min="1"
+                      class="w-24 rounded-md border px-2 py-1.5 text-center text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
+                      [class]="lockedDays()[$index]
+                        ? 'border-blue-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                        : 'border-gray-300 bg-white text-gray-800'"
+                    />
+
+                    <!-- Lock toggle with tooltip -->
+                    <div class="relative">
+                      <button
+                        (click)="toggleLock($index)"
+                        class="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer"
+                        [class]="lockedDays()[$index]
+                          ? 'bg-blue-500 text-white hover:bg-blue-600'
+                          : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
+                      >
+                        @if (lockedDays()[$index]) {
+                          <!-- Lock closed icon -->
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+                            <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd" />
+                          </svg>
+                          Locked
+                        } @else {
+                          <!-- Lock open icon -->
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+                            <path fill-rule="evenodd" d="M14.5 1A4.5 4.5 0 0 0 10 5.5V9H3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5V5.5a3 3 0 1 1 6 0v2.75a.75.75 0 0 0 1.5 0V5.5A4.5 4.5 0 0 0 14.5 1Z" clip-rule="evenodd" />
+                          </svg>
+                          Lock
+                        }
+                      </button>
+
+                      <!-- Max-locks tooltip -->
+                      @if (lockTooltipIndex() === $index) {
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-36 rounded-md bg-gray-800 px-2 py-1.5 text-center text-xs text-white shadow-lg z-10">
+                          Max 5 days can be locked
+                          <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
+                        </div>
+                      }
+                    </div>
+
+                  </div>
+                </td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </div>
+</div>
