@@ -30,8 +30,8 @@ export class App {
   constructor() {
     this.restoreState();
 
-    // Persist to sessionStorage on every state change so a closed/reopened
-    // tab (within the same session) comes back exactly as it was left.
+    // Persist to localStorage on every state change so the plan survives
+    // closing the tab entirely, opening a new one, or restarting the browser.
     effect(() => {
       const state: StoredState = {
         weeklyAverage: this.weeklyAverage(),
@@ -39,7 +39,7 @@ export class App {
         lockedDays: this.lockedDays()
       };
       try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
         // Storage unavailable (e.g. private browsing) — fail silently.
       }
@@ -49,7 +49,7 @@ export class App {
   private restoreState() {
     let raw: string | null;
     try {
-      raw = sessionStorage.getItem(STORAGE_KEY);
+      raw = localStorage.getItem(STORAGE_KEY);
     } catch {
       return;
     }
@@ -74,7 +74,7 @@ export class App {
 
   reset() {
     try {
-      sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
     } catch {
       // Storage unavailable — nothing to clear.
     }
