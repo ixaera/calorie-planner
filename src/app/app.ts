@@ -1,7 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const STORAGE_KEY = 'calorie-planner-state';
+
+interface StoredState {
+  weeklyAverage: number | null;
+  dailyCalories: number[];
+  lockedDays: boolean[];
+}
 
 @Component({
   selector: 'app-root',
@@ -19,6 +26,64 @@ export class App {
   inputError = signal('');
 
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.restoreState();
+
+    // Persist to sessionStorage on every state change so a closed/reopened
+    // tab (within the same session) comes back exactly as it was left.
+    effect(() => {
+      const state: StoredState = {
+        weeklyAverage: this.weeklyAverage(),
+        dailyCalories: this.dailyCalories(),
+        lockedDays: this.lockedDays()
+      };
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Storage unavailable (e.g. private browsing) — fail silently.
+      }
+    });
+  }
+
+  private restoreState() {
+    let raw: string | null;
+    try {
+      raw = sessionStorage.getItem(STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+
+    try {
+      const state = JSON.parse(raw) as StoredState;
+      const validAverage = state.weeklyAverage === null || typeof state.weeklyAverage === 'number';
+      const validDaily = Array.isArray(state.dailyCalories) &&
+        (state.dailyCalories.length === 0 || state.dailyCalories.length === 7);
+      const validLocked = Array.isArray(state.lockedDays) && state.lockedDays.length === 7;
+
+      if (validAverage && validDaily && validLocked) {
+        this.weeklyAverage.set(state.weeklyAverage);
+        this.dailyCalories.set(state.dailyCalories);
+        this.lockedDays.set(state.lockedDays);
+      }
+    } catch {
+      // Corrupt data — ignore and start fresh.
+    }
+  }
+
+  reset() {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Storage unavailable — nothing to clear.
+    }
+    this.weeklyAverage.set(null);
+    this.dailyCalories.set([]);
+    this.lockedDays.set(Array(7).fill(false));
+    this.lockTooltipIndex.set(null);
+    this.inputError.set('');
+  }
 
   generate() {
     const val = this.weeklyAverage();
