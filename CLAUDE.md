@@ -68,6 +68,8 @@ dist/               # Build output (not committed)
 - `toggleLock(day)` — locks/unlocks a day; max 5 locked at once (tooltip shown if exceeded)
 - `updateDay(day, value)` — manual edit of a day's calories; triggers rebalance of unlocked days
 - Rebalancing distributes the remaining calorie budget evenly across flex (unlocked) days
+- State (`weeklyAverage`, `dailyCalories`, `lockedDays`) auto-persists to `sessionStorage` via an `effect()` in the constructor, and restores on load — survives tab close/reopen within the same browser session, not a full browser restart
+- `reset()` — clears `sessionStorage` and returns all signals to their pristine first-load state (wired to the Reset button)
 
 ## Angular Version Notes
 
